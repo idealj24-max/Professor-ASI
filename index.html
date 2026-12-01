@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#090d16">
-  <title>Professor-ASI | Maîtrise Instantanée</title>
+  <title>Professor-ASI | Maîtrise Instantanée & Export</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -31,14 +31,30 @@
   </div>
 
   <main class="container">
-    <!-- Zone de Création de Capsule -->
+    <!-- Zone de Création de Capsule & Vision -->
     <section class="generator-card">
-      <label for="topic-input">Quel savoir veux-tu maîtriser en 3 minutes ?</label>
-      <textarea id="topic-input" rows="3" placeholder="Ex: Fonctionnement d'un distributeur hydraulique proportionnel, ou Créer un serveur WebRTC P2P..."></textarea>
-      <button id="generate-btn" class="primary-btn full-width">⚡ Distiller le Savoir</button>
+      <label for="topic-input">Quel savoir veux-tu maîtriser ou analyser ?</label>
+      <textarea id="topic-input" rows="3" placeholder="Ex: Fonctionnement d'un vérin hydraulique, ou importe une photo/schéma..."></textarea>
+      
+      <!-- Barre d'outils (Audio & Image) -->
+      <div class="tool-bar">
+        <button id="mic-btn" class="tool-btn" title="Dicter par la voix">🎙️ Dicter</button>
+        <label for="image-file-input" class="tool-btn file-label" title="Importer un schéma ou une photo">
+          📷 <span id="file-label-text">Ajouter une photo</span>
+        </label>
+        <input type="file" id="image-file-input" accept="image/*" class="hidden">
+      </div>
+
+      <!-- Aperçu de l'image sélectionnée -->
+      <div id="image-preview-container" class="hidden">
+        <img id="image-preview" src="" alt="Aperçu">
+        <button id="remove-image-btn" class="delete-btn">✕</button>
+      </div>
+
+      <button id="generate-btn" class="primary-btn full-width">⚡ Distiller le Savoir & Analyser</button>
       <div id="loader" class="loader hidden">
         <div class="spinner"></div>
-        <span>Compression cognitive & création du simulateur en cours...</span>
+        <span id="loader-text">Compression cognitive & vision en cours...</span>
       </div>
     </section>
 
@@ -46,7 +62,12 @@
     <section id="capsule-view" class="capsule-container hidden">
       <div class="capsule-header">
         <h2 id="capsule-title">Titre du Sujet</h2>
-        <span class="badge">Capsule 3 min</span>
+        <div class="header-actions">
+          <button id="speak-capsule-btn" class="icon-btn" title="Écouter la synthèse">🔊</button>
+          <button id="export-txt-btn" class="icon-btn" title="Exporter en Texte">📄</button>
+          <button id="export-html-btn" class="icon-btn" title="Exporter en Application Web Interactive (.html)">🌐</button>
+          <span class="badge">Capsule 3 min</span>
+        </div>
       </div>
 
       <nav class="tabs">
