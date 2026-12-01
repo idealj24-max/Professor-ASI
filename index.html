@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#090d16">
+  <title>Professor-ASI | Maîtrise Instantanée</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo-box">
+      <span class="pulse-dot"></span>
+      <h1>Professor-ASI</h1>
+    </div>
+    <button id="btn-settings" class="icon-btn" title="Clé API">⚙️</button>
+  </header>
+
+  <!-- Panneau Clé API -->
+  <div id="api-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Configuration ASI</h2>
+      <p>Entre ta clé API Google Gemini (stockée uniquement sur ton appareil) :</p>
+      <input type="password" id="api-key-input" placeholder="AIzaSy...">
+      <div class="modal-actions">
+        <button id="save-api-btn" class="primary-btn">Enregistrer</button>
+        <button id="close-api-btn" class="secondary-btn">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Zone de Création de Capsule -->
+    <section class="generator-card">
+      <label for="topic-input">Quel savoir veux-tu maîtriser en 3 minutes ?</label>
+      <textarea id="topic-input" rows="3" placeholder="Ex: Fonctionnement d'un distributeur hydraulique proportionnel, ou Créer un serveur WebRTC P2P..."></textarea>
+      <button id="generate-btn" class="primary-btn full-width">⚡ Distiller le Savoir</button>
+      <div id="loader" class="loader hidden">
+        <div class="spinner"></div>
+        <span>Compression cognitive & création du simulateur en cours...</span>
+      </div>
+    </section>
+
+    <!-- Zone d'Affichage de la Capsule Active -->
+    <section id="capsule-view" class="capsule-container hidden">
+      <div class="capsule-header">
+        <h2 id="capsule-title">Titre du Sujet</h2>
+        <span class="badge">Capsule 3 min</span>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="tab-essence">1. L'Essence</button>
+        <button class="tab-btn" data-tab="tab-sim">2. Simulateur</button>
+        <button class="tab-btn" data-tab="tab-challenge">3. Défi Terrain</button>
+      </nav>
+
+      <div id="tab-essence" class="tab-content active">
+        <div class="card-block highlight">
+          <h3>🎯 La Règle d'Or</h3>
+          <p id="golden-rule"></p>
+        </div>
+        <div class="card-block">
+          <h3>💡 Analogie Instantanée</h3>
+          <p id="analogy-text"></p>
+        </div>
+        <div class="card-block">
+          <h3>⚙️ Mécanisme Clé</h3>
+          <ul id="key-points"></ul>
+        </div>
+      </div>
+
+      <div id="tab-sim" class="tab-content">
+        <p class="sim-instruction" id="sim-desc">Manipule les paramètres ci-dessous pour comprendre par la pratique :</p>
+        <div class="iframe-wrapper">
+          <iframe id="sim-frame" sandbox="allow-scripts"></iframe>
+        </div>
+      </div>
+
+      <div id="tab-challenge" class="tab-content">
+        <div class="card-block challenge-box">
+          <h3>🛠️ Cas Pratique Immédiat</h3>
+          <p id="challenge-question"></p>
+          <button id="reveal-solution-btn" class="secondary-btn">Voir la solution d'expert</button>
+          <div id="challenge-solution" class="solution-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bibliothèque Hors-Ligne -->
+    <section class="library-section">
+      <h3>📚 Capsules Sauvegardées (Hors-ligne)</h3>
+      <div id="saved-list" class="saved-grid"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
