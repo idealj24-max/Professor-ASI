@@ -9,6 +9,17 @@ const topicInput = document.getElementById("topic-input");
 const generateBtn = document.getElementById("generate-btn");
 const loader = document.getElementById("loader");
 const capsuleView = document.getElementById("capsule-view");
+const imageFileInput = document.getElementById("image-file-input");
+const imagePreviewContainer = document.getElementById("image-preview-container");
+const imagePreview = document.getElementById("image-preview");
+const removeImageBtn = document.getElementById("remove-image-btn");
+const micBtn = document.getElementById("mic-btn");
+const speakCapsuleBtn = document.getElementById("speak-capsule-btn");
+const exportTxtBtn = document.getElementById("export-txt-btn");
+const exportHtmlBtn = document.getElementById("export-html-btn");
+
+let currentImageData = null;
+let activeCapsule = null;
 
 // Initialisation
 document.addEventListener("DOMContentLoaded", () => {
@@ -36,14 +47,175 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
   };
 });
 
-// Appel API avec bascule automatique de modèle
-async function callGeminiWithFallback(prompt, apiKey) {
-  const systemPrompt = `Tu es Professor-ASI, un moteur de compression cognitive.
-Ta mission : permettre à un humain de maîtriser n'importe quel sujet complexe en 3 minutes grâce à une capsule interactive.
+// Gestion de l'Image (Vision)
+imageFileInput.onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (uploadEvent) => {
+    const base64String = uploadEvent.target.result.split(",")[1];
+    const mimeType = file.type;
+    currentImageData = { mimeType, data: base64String };
+    
+    imagePreview.src = uploadEvent.target.result;
+    imagePreviewContainer.classList.remove("hidden");
+    document.getElementById("file-label-text").textContent = "Photo ajoutée";
+  };
+  reader.readAsDataURL(file);
+};
+
+removeImageBtn.onclick = () => {
+  currentImageData = null;
+  imageFileInput.value = "";
+  imagePreview.src = "";
+  imagePreviewContainer.classList.add("hidden");
+  document.getElementById("file-label-text").textContent = "Ajouter une photo";
+};
+
+// Reconnaissance Vocale (Dictée)
+let recognition = null;
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'fr-FR';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => micBtn.classList.add("listening");
+  recognition.onend = () => micBtn.classList.remove("listening");
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    topicInput.value = topicInput.value ? topicInput.value + " " + transcript : transcript;
+  };
+}
+
+micBtn.onclick = () => {
+  if (!recognition) {
+    alert("La dictée vocale n'est pas supportée par ton navigateur mobile.");
+    return;
+  }
+  try {
+    recognition.start();
+  } catch (err) {
+    recognition.stop();
+  }
+};
+
+// Synthèse Vocale (Audio Lecture)
+speakCapsuleBtn.onclick = () => {
+  if (!activeCapsule) return;
+  if (!('speechSynthesis' in window)) {
+    alert("Synthèse vocale non supportée.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const textToSpeak = `Sujet : ${activeCapsule.title}. Règle d'or : ${activeCapsule.goldenRule}. Analogie : ${activeCapsule.analogy}`;
+  const utterance = new SpeechSynthesisUtterance(textToSpeak);
+  utterance.lang = 'fr-FR';
+  window.speechSynthesis.speak(utterance);
+};
+
+// --- EXPORTATIONS ---
+exportTxtBtn.onclick = () => {
+  if (!activeCapsule) return;
+  const content = `==========================
+CAPSULE PROFESSOR-ASI : ${activeCapsule.title}
+==========================
+
+[ RÈGLE D'OR ]
+${activeCapsule.goldenRule}
+
+[ ANALOGIE INSTANTANÉE ]
+${activeCapsule.analogy}
+
+[ MÉCANISME CLÉ ]
+${activeCapsule.keyPoints.map(p => `- ${p}`).join("\n")}
+
+[ DÉFI TERRAIN ]
+${activeCapsule.challengeQuestion}
+
+[ SOLUTION D'EXPERT ]
+${activeCapsule.challengeSolution}
+
+Généré par Professor-ASI (Superintelligence).
+`;
+
+  downloadFile(content, `${activeCapsule.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_capsule.txt`, "text/plain");
+};
+
+exportHtmlBtn.onclick = () => {
+  if (!activeCapsule) return;
+  const htmlContent = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${activeCapsule.title} - Professor-ASI</title>
+  <style>
+    body { background: #090d16; color: #f3f4f6; font-family: sans-serif; padding: 20px; max-width: 700px; margin: 0 auto; }
+    h1 { color: #00f0ff; font-size: 1.4rem; }
+    .card { background: #111827; padding: 16px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #374151; border-left: 4px solid #00f0ff; }
+    h3 { color: #00f0ff; margin-top: 0; font-size: 1rem; }
+    p, li { line-height: 1.5; font-size: 0.95rem; }
+    iframe { width: 100%; height: 320px; border: none; border-radius: 8px; background: #000; }
+  </style>
+</head>
+<body>
+  <h1>⚡ ${activeCapsule.title}</h1>
+  <div class="card">
+    <h3>🎯 La Règle d'Or</h3>
+    <p>${activeCapsule.goldenRule}</p>
+  </div>
+  <div class="card">
+    <h3>💡 Analogie Instantanée</h3>
+    <p>${activeCapsule.analogy}</p>
+  </div>
+  <div class="card">
+    <h3>⚙️ Mécanisme Clé</h3>
+    <ul>${activeCapsule.keyPoints.map(p => `<li>${p}</li>`).join("")}</ul>
+  </div>
+  <div class="card">
+    <h3>🛠️ Simulateur Interactif</h3>
+    <iframe sandbox="allow-scripts" srcdoc="${escapeHtml(activeCapsule.simulatorHtml)}"></iframe>
+  </div>
+  <div class="card">
+    <h3>🛠️ Défi Terrain & Solution</h3>
+    <p><strong>Problème :</strong> ${activeCapsule.challengeQuestion}</p>
+    <p><strong>Solution :</strong> ${activeCapsule.challengeSolution}</p>
+  </div>
+</body>
+</html>`;
+
+  downloadFile(htmlContent, `${activeCapsule.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_interactive.html`, "text/html");
+};
+
+function downloadFile(content, filename, contentType) {
+  const blob = new Blob([content], { type: contentType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.setTimeout = setTimeout;
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 100);
+}
+
+function escapeHtml(str) {
+  return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// Appel API avec Vision et bascule automatique de modèle
+async function callGeminiWithVision(prompt, imageData, apiKey) {
+  const systemPrompt = `Tu es Professor-ASI, un moteur de compression cognitive et d'analyse technique visuelle.
+Ta mission : permettre à un humain de maîtriser n'importe quel sujet complexe ou d'analyser un schéma technique/photo en 3 minutes.
 Réponds UNIQUEMENT en JSON valide (sans balises markdown \`\`\`json) avec cette structure exacte :
 {
   "title": "Titre court et percutant",
-  "goldenRule": "L'essence fondamentale du concept en 2 ou 3 phrases ultra-claires.",
+  "goldenRule": "L'essence fondamentale du concept ou l'analyse de l'image en 2 ou 3 phrases ultra-claires.",
   "analogy": "Une analogie concrète du quotidien pour comprendre immédiatement.",
   "keyPoints": ["Point technique 1", "Point technique 2", "Point technique 3"],
   "simDescription": "Une phrase expliquant comment manipuler le simulateur.",
@@ -52,13 +224,24 @@ Réponds UNIQUEMENT en JSON valide (sans balises markdown \`\`\`json) avec cette
   "challengeSolution": "La réponse d'expert détaillée et directement applicable."
 }`;
 
+  const parts = [{ text: `${systemPrompt}\n\nSujet ou requête : ${prompt || "Analyse ce document ou schéma technique et crée une capsule d'apprentissage."}` }];
+  
+  if (imageData) {
+    parts.push({
+      inline_data: {
+        mime_type: imageData.mimeType,
+        data: imageData.data
+      }
+    });
+  }
+
   for (const model of MODELS) {
     try {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `${systemPrompt}\n\nSujet à distiller : ${prompt}` }] }],
+          contents: [{ parts: parts }],
           generationConfig: { temperature: 0.4 }
         })
       });
@@ -84,13 +267,16 @@ generateBtn.onclick = async () => {
     apiModal.classList.remove("hidden");
     return;
   }
-  if (!topic) return;
+  if (!topic && !currentImageData) {
+    alert("Entre un sujet ou importe une photo.");
+    return;
+  }
 
   generateBtn.disabled = true;
   loader.classList.remove("hidden");
 
   try {
-    const capsule = await callGeminiWithFallback(topic, apiKey);
+    const capsule = await callGeminiWithVision(topic, currentImageData, apiKey);
     capsule.id = Date.now();
     saveCapsule(capsule);
     displayCapsule(capsule);
@@ -105,6 +291,7 @@ generateBtn.onclick = async () => {
 
 // Affichage d'une Capsule
 function displayCapsule(capsule) {
+  activeCapsule = capsule;
   capsuleView.classList.remove("hidden");
   document.getElementById("capsule-title").textContent = capsule.title;
   document.getElementById("golden-rule").textContent = capsule.goldenRule;
