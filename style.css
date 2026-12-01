@@ -20,7 +20,7 @@ body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
 .logo-box { display: flex; align-items: center; gap: 10px; }
 .logo-box h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px; color: var(--primary); }
 .pulse-dot { width: 10px; height: 10px; background: var(--primary); border-radius: 50%; box-shadow: 0 0 10px var(--primary); }
-.icon-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; }
+.icon-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--text); }
 
 .container { max-width: 720px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 20px; }
 
@@ -34,6 +34,24 @@ textarea, input {
   padding: 12px; border-radius: 10px; font-size: 1rem; resize: vertical;
 }
 textarea:focus, input:focus { outline: none; border-color: var(--primary); }
+
+.tool-bar { display: flex; gap: 10px; }
+.tool-btn {
+  flex: 1; background: var(--surface-light); border: 1px solid var(--border); color: var(--text);
+  padding: 10px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-align: center;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.tool-btn.listening { border-color: #ef4444; color: #ef4444; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+#image-preview-container {
+  position: relative; width: 100%; height: 120px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+#image-preview { max-height: 100%; max-width: 100%; object-fit: contain; }
+#image-preview-container .delete-btn {
+  position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.7); border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+}
 
 .primary-btn {
   background: var(--primary); color: #000; font-weight: 700; border: none;
@@ -52,6 +70,7 @@ textarea:focus, input:focus { outline: none; border-color: var(--primary); }
 
 .capsule-container { background: var(--surface); border-radius: 14px; border: 1px solid var(--primary); overflow: hidden; }
 .capsule-header { padding: 16px; background: rgba(0,240,255,0.08); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.header-actions { display: flex; align-items: center; gap: 12px; }
 .capsule-header h2 { font-size: 1.15rem; }
 .badge { background: var(--primary); color: #000; font-size: 0.75rem; font-weight: 800; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
 
