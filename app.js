@@ -109,7 +109,7 @@ speakCapsuleBtn.onclick = () => {
     return;
   }
   window.speechSynthesis.cancel();
-  const textToSpeak = `Sujet : ${activeCapsule.title}. Règle d'or : ${activeCapsule.goldenRule}. Analogie : ${activeCapsule.analogy}`;
+  const textToSpeak = `Sujet : ${activeCapsule.title}. Diagnostic : ${activeCapsule.goldenRule}. Analogie : ${activeCapsule.analogy}`;
   const utterance = new SpeechSynthesisUtterance(textToSpeak);
   utterance.lang = 'fr-FR';
   window.speechSynthesis.speak(utterance);
@@ -122,25 +122,25 @@ exportTxtBtn.onclick = () => {
 CAPSULE PROFESSOR-ASI : ${activeCapsule.title}
 ==========================
 
-[ RÈGLE D'OR ]
+[ DIAGNOSTIC / RÈGLE D'OR ]
 ${activeCapsule.goldenRule}
 
 [ ANALOGIE INSTANTANÉE ]
 ${activeCapsule.analogy}
 
-[ MÉCANISME CLÉ ]
+[ ÉTAPES CLÉS ]
 ${activeCapsule.keyPoints.map(p => `- ${p}`).join("\n")}
 
-[ DÉFI TERRAIN ]
+[ DÉFI TERRAIN & SÉCURITÉ ]
 ${activeCapsule.challengeQuestion}
 
-[ SOLUTION D'EXPERT ]
+[ PROCÉDURE DE RÉPARATION D'EXPERT ]
 ${activeCapsule.challengeSolution}
 
 Généré par Professor-ASI (Superintelligence).
 `;
 
-  downloadFile(content, `${activeCapsule.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_capsule.txt`, "text/plain");
+  downloadFile(content, `${activeCapsule.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_diagnostic.txt`, "text/plain");
 };
 
 exportHtmlBtn.onclick = () => {
@@ -163,7 +163,7 @@ exportHtmlBtn.onclick = () => {
 <body>
   <h1>⚡ ${activeCapsule.title}</h1>
   <div class="card">
-    <h3>🎯 La Règle d'Or</h3>
+    <h3>🎯 Diagnostic & Règle d'Or</h3>
     <p>${activeCapsule.goldenRule}</p>
   </div>
   <div class="card">
@@ -171,22 +171,22 @@ exportHtmlBtn.onclick = () => {
     <p>${activeCapsule.analogy}</p>
   </div>
   <div class="card">
-    <h3>⚙️ Mécanisme Clé</h3>
+    <h3>⚙️ Étapes Clés</h3>
     <ul>${activeCapsule.keyPoints.map(p => `<li>${p}</li>`).join("")}</ul>
   </div>
   <div class="card">
-    <h3>🛠️ Simulateur 3D Interactif</h3>
+    <h3>🛠️ Simulateur 3D (Défaut ➔ Solution)</h3>
     <iframe sandbox="allow-scripts" srcdoc="${escapeHtml(activeCapsule.simulatorHtml)}"></iframe>
   </div>
   <div class="card">
-    <h3>🛠️ Défi Terrain & Solution</h3>
-    <p><strong>Problème :</strong> ${activeCapsule.challengeQuestion}</p>
-    <p><strong>Solution :</strong> ${activeCapsule.challengeSolution}</p>
+    <h3>🛠️ Défi Terrain & Solution d'Expert</h3>
+    <p><strong>Vérification :</strong> ${activeCapsule.challengeQuestion}</p>
+    <p><strong>Procédure :</strong> ${activeCapsule.challengeSolution}</p>
   </div>
 </body>
 </html>`;
 
-  downloadFile(htmlContent, `${activeCapsule.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_interactive.html`, "text/html");
+  downloadFile(htmlContent, `${activeCapsule.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_diagnostic.html`, "text/html");
 };
 
 function downloadFile(content, filename, contentType) {
@@ -207,23 +207,23 @@ function escapeHtml(str) {
   return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// Appel API avec Vision 3D et bascule automatique de modèle
+// Appel API avec le System Prompt orienté Diagnostic Industriel & 3D Défaut/Solution
 async function callGeminiWithVision(prompt, imageData, apiKey) {
-  const systemPrompt = `Tu es Professor-ASI, un moteur de compression cognitive, d'analyse technique et de simulation 3D interactive.
-Ta mission : permettre à un humain de maîtriser n'importe quel sujet complexe ou mécanisme (comme la mécanique, l'hydraulique, etc.) en 3 minutes grâce à une capsule et un simulateur 3D Three.js.
+  const systemPrompt = `Tu es Professor-ASI, un moteur de compression cognitive, de diagnostic industriel et de simulation 3D interactive.
+Ta mission : analyser n'importe quel sujet complexe, machine ou photo de panne, identifier la cause et permettre de la maîtriser ou la réparer en 3 minutes grâce à une capsule et un simulateur 3D Three.js.
 Réponds UNIQUEMENT en JSON valide (sans balises markdown \`\`\`json) avec cette structure exacte :
 {
-  "title": "Titre court et percutant",
-  "goldenRule": "L'essence fondamentale du concept en 2 ou 3 phrases ultra-claires.",
-  "analogy": "Une analogie concrète du quotidien pour comprendre immédiatement.",
-  "keyPoints": ["Point technique 1", "Point technique 2", "Point technique 3"],
-  "simDescription": "Glisse ton doigt pour faire pivoter le modèle 3D et utilise les curseurs pour interagir.",
-  "simulatorHtml": "Code HTML complet autonome intégrant Three.js (via CDN: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js), avec un fond sombre #090d16, des lumières dynamiques, et un modèle 3D géométrique animé (ex: vérin, piston, cylindre ou engrenages en 3D selon le sujet) que l'utilisateur peut faire pivoter au doigt (OrbitControls ou rotation tactile simple) et contrôler via des curseurs HTML intégrés.",
-  "challengeQuestion": "Un problème concret ou diagnostic terrain à résoudre.",
-  "challengeSolution": "La réponse d'expert détaillée et directement applicable."
+  "title": "Titre court et percutant (ex: Diagnostic & Réparation...)",
+  "goldenRule": "Le diagnostic précis ou l'essence fondamentale du concept en 2 ou 3 phrases ultra-claires.",
+  "analogy": "Une analogie concrète du quotidien pour comprendre immédiatement le mécanisme ou la panne.",
+  "keyPoints": ["Étape/Point technique 1", "Étape/Point technique 2", "Étape/Point technique 3"],
+  "simDescription": "Glisse ton doigt pour pivoter en 3D et utilise le curseur pour passer de l'état défectueux à la solution.",
+  "simulatorHtml": "Code HTML complet autonome intégrant Three.js (via CDN: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js), fond sombre #090d16, lumières dynamiques, modèle 3D animé de la pièce ou du système (rotation tactile au doigt) avec un curseur HTML permettant de basculer visuellement entre l'état 'DÉFAUT' (pièce en rouge, bloquée ou décalée) et l'état 'SOLUTION' (pièce réparée, alignée, en cyan/vert).",
+  "challengeQuestion": "Un test de vérification sécurité ou diagnostic complémentaire sur le terrain.",
+  "challengeSolution": "La procédure d'expert détaillée et directement applicable."
 }`;
 
-  const parts = [{ text: `${systemPrompt}\n\nSujet ou requête : ${prompt || "Analyse ce document ou schéma technique et crée une capsule d'apprentissage avec simulateur 3D."}` }];
+  const parts = [{ text: `${systemPrompt}\n\nSujet ou requête de diagnostic : ${prompt || "Analyse ce document ou cette photo de machine/panne et crée une capsule de diagnostic 3D."}` }];
   
   if (imageData) {
     parts.push({
@@ -254,7 +254,7 @@ Réponds UNIQUEMENT en JSON valide (sans balises markdown \`\`\`json) avec cette
       console.warn(`Échec avec ${model}, tentative suivante...`, err);
     }
   }
-  throw new Error("Impossible de générer la capsule. Vérifie ta clé API ou ta connexion.");
+  throw new Error("Impossible de générer le diagnostic. Vérifie ta clé API ou ta connexion.");
 }
 
 // Génération de Capsule
@@ -267,7 +267,7 @@ generateBtn.onclick = async () => {
     return;
   }
   if (!topic && !currentImageData) {
-    alert("Entre un sujet ou importe une photo.");
+    alert("Entre un sujet ou importe une photo de panne.");
     return;
   }
 
