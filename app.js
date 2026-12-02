@@ -175,7 +175,7 @@ exportHtmlBtn.onclick = () => {
     <ul>${activeCapsule.keyPoints.map(p => `<li>${p}</li>`).join("")}</ul>
   </div>
   <div class="card">
-    <h3>🛠️ Simulateur Interactif</h3>
+    <h3>🛠️ Simulateur 3D Interactif</h3>
     <iframe sandbox="allow-scripts" srcdoc="${escapeHtml(activeCapsule.simulatorHtml)}"></iframe>
   </div>
   <div class="card">
@@ -197,7 +197,6 @@ function downloadFile(content, filename, contentType) {
   a.download = filename;
   document.body.appendChild(a);
   a.click();
-  document.setTimeout = setTimeout;
   setTimeout(() => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
@@ -208,23 +207,23 @@ function escapeHtml(str) {
   return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// Appel API avec Vision et bascule automatique de modèle
+// Appel API avec Vision 3D et bascule automatique de modèle
 async function callGeminiWithVision(prompt, imageData, apiKey) {
-  const systemPrompt = `Tu es Professor-ASI, un moteur de compression cognitive et d'analyse technique visuelle.
-Ta mission : permettre à un humain de maîtriser n'importe quel sujet complexe ou d'analyser un schéma technique/photo en 3 minutes.
+  const systemPrompt = `Tu es Professor-ASI, un moteur de compression cognitive, d'analyse technique et de simulation 3D interactive.
+Ta mission : permettre à un humain de maîtriser n'importe quel sujet complexe ou mécanisme (comme la mécanique, l'hydraulique, etc.) en 3 minutes grâce à une capsule et un simulateur 3D Three.js.
 Réponds UNIQUEMENT en JSON valide (sans balises markdown \`\`\`json) avec cette structure exacte :
 {
   "title": "Titre court et percutant",
-  "goldenRule": "L'essence fondamentale du concept ou l'analyse de l'image en 2 ou 3 phrases ultra-claires.",
+  "goldenRule": "L'essence fondamentale du concept en 2 ou 3 phrases ultra-claires.",
   "analogy": "Une analogie concrète du quotidien pour comprendre immédiatement.",
   "keyPoints": ["Point technique 1", "Point technique 2", "Point technique 3"],
-  "simDescription": "Une phrase expliquant comment manipuler le simulateur.",
-  "simulatorHtml": "Code HTML complet autonome (avec balises <style> et <script> intégrées, fond sombre #090d16, texte blanc, contrôles tactiles/curseurs interactifs et affichage visuel canvas ou SVG) permettant d'expérimenter concrètement le concept.",
+  "simDescription": "Glisse ton doigt pour faire pivoter le modèle 3D et utilise les curseurs pour interagir.",
+  "simulatorHtml": "Code HTML complet autonome intégrant Three.js (via CDN: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js), avec un fond sombre #090d16, des lumières dynamiques, et un modèle 3D géométrique animé (ex: vérin, piston, cylindre ou engrenages en 3D selon le sujet) que l'utilisateur peut faire pivoter au doigt (OrbitControls ou rotation tactile simple) et contrôler via des curseurs HTML intégrés.",
   "challengeQuestion": "Un problème concret ou diagnostic terrain à résoudre.",
   "challengeSolution": "La réponse d'expert détaillée et directement applicable."
 }`;
 
-  const parts = [{ text: `${systemPrompt}\n\nSujet ou requête : ${prompt || "Analyse ce document ou schéma technique et crée une capsule d'apprentissage."}` }];
+  const parts = [{ text: `${systemPrompt}\n\nSujet ou requête : ${prompt || "Analyse ce document ou schéma technique et crée une capsule d'apprentissage avec simulateur 3D."}` }];
   
   if (imageData) {
     parts.push({
